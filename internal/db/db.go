@@ -3,13 +3,14 @@ package db
 import (
 	"os"
 	"path/filepath"
+	"sort"
 	"time"
 
 	simdb "github.com/sonyarouje/simdb"
 )
 
 type Message struct {
-	IDentify     string    `json:"id"`
+	IDentity     string    `json:"id"`
 	Conversation string    `json:"conversation_id"`
 	Role         string    `json:"role"`
 	Content      string    `json:"content"`
@@ -20,7 +21,7 @@ type Message struct {
 }
 
 func (m Message) ID() (jsonField string, value any) {
-	return "id", m.IDentify
+	return "id", m.ID
 }
 
 type Store struct {
@@ -44,8 +45,8 @@ func OpenOrCreate(dir string) (*Store, error) {
 }
 
 func (s *Store) InsertMessage(m *Message) error {
-	if m.IDentify == "" {
-		m.IDentify = time.Now().UTC().Format("20060102T150405.000000000")
+	if m.IDentity == "" {
+		m.IDentity = time.Now().UTC().Format("20060102T150405.000000000")
 	}
 	if m.CreatedAt.IsZero() {
 		m.CreatedAt = time.Now().UTC()
@@ -54,16 +55,34 @@ func (s *Store) InsertMessage(m *Message) error {
 }
 
 func (s *Store) GetLastMessages(conversation string, limit int) ([]Message, error) {
-	if conversation == "" {
-		conversation = "default"
-	}
+	return s.ListMessages(conversation, "", limit)
+}
+
+// ListMessages loads messages optionally filtered by conversation and command,
+// sorted by CreatedAt ascending. If limit == 0, all matching messages are returned.
+func (s *Store) ListMessages(conversation, command string, limit int) ([]Message, error) {
 	var all []Message
-	err := s.driver.Open(Message{}).Where("conversation_id", "=", conversation).Get().AsEntity(&all)
-	if err != nil {
+	if err := s.driver.Open(Message{}).Get().AsEntity(&all); err != nil {
 		return nil, err
 	}
-	if len(all) <= limit {
-		return all, nil
+
+	filtered := make([]Message, 0, len(all))
+	for _, m := range all {
+		if conversation != "" && m.Conversation != conversation {
+			continue
+		}
+		if command != "" && m.Command != command {
+			continue
+		}
+		filtered = append(filtered, m)
 	}
-	return all[len(all)-limit:], nil
+
+	sort.Slice(filtered, func(i, j int) bool {
+		return filtered[i].CreatedAt.Before(filtered[j].CreatedAt)
+	})
+
+	if limit > 0 && len(filtered) > limit {
+		return filtered[len(filtered)-limit:], nil
+	}
+	return filtered, nil
 }
