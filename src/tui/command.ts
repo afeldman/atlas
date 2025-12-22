@@ -62,8 +62,26 @@ export async function tuiCommand(cfg?: AtlasConfig) {
   const modeIndex = parseInt(await prompt("Modus Nummer wählen", "1"));
   const mode = modes[Math.max(0, Math.min(modes.length - 1, modeIndex - 1))];
 
+  // MCP options for agent mode
+  let useMCP = false;
+  let useDockerMCP = false;
+  if (mode === "agent") {
+    console.log();
+    const mcpChoice = await prompt("MCP-Tools nutzen? [1=Nein, 2=Lokal, 3=Docker]", "1");
+    if (mcpChoice === "2") {
+      useMCP = true;
+      useDockerMCP = false;
+    } else if (mcpChoice === "3") {
+      useMCP = true;
+      useDockerMCP = true;
+    }
+  }
+
   console.log();
   console.log(cyan(`▶ Ausführen: ${mode} (${provider}/${model})`));
+  if (useMCP) {
+    console.log(gray(`  MCP: ${useDockerMCP ? "Docker" : "Lokal"}`));
+  }
 
   try {
     if (mode === "ask") {
@@ -71,7 +89,12 @@ export async function tuiCommand(cfg?: AtlasConfig) {
     } else if (mode === "plan") {
       await planCommand(description, config, { provider, model });
     } else if (mode === "agent") {
-      await agentCommand(description, config, { provider, model });
+      await agentCommand(description, config, { 
+        provider, 
+        model,
+        useMCP,
+        useDockerMCP 
+      });
     } else if (mode === "second_brain") {
       await secondBrainCommand(description, config, { provider, model, createNew: true });
     }

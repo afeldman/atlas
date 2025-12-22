@@ -14,9 +14,16 @@ A powerful TypeScript/Deno CLI for code assistance, planning, and second-brain o
 
 ### 🚀 Four Operating Modes
 1. **ask** - Single-turn prompts to any LLM
-2. **agent** - Multi-step reasoning with task decomposition
-3. **second_brain** - Query Obsidian vault + ask LLM
-4. **plan** - Break down projects into hierarchical action items
+2. **agent** - Multi-step reasoning with task decomposition + MCP tools
+3. **plan** - Break down projects into hierarchical action items
+4. **second_brain** - Query Obsidian vault + ask LLM
+5. **document** - Auto-generate and AI-enhance project documentation
+
+### 🔧 MCP (Model Context Protocol) Support
+- **Local MCP** - Direct tool execution on host
+- **Docker MCP** - Containerized tools in sandbox
+- **5 Tools** - read_file, write_file, list_files, run_command, read_git
+- **Works with all LLMs** - Even local models like LMStudio
 
 ### 📝 Obsidian Integration
 - Save responses to your vault automatically
@@ -76,6 +83,11 @@ mammoth:
   url: https://api.mammouth.ai/v1
   apiKey: ${MAMMOTH_API_KEY}
 
+# MCP (Model Context Protocol) - Docker server for tools
+mcp:
+  serverUrl: http://localhost:8000
+  enabled: false  # true = always use Docker MCP
+
 # Obsidian Integration
 obsidianVaultPath: /Users/you/Obsidian/Vault
 
@@ -112,12 +124,37 @@ atlas ask "Refactor this code" --provider ollama --model mistral
 ```
 
 ### Agent Mode
-Multi-step reasoning for complex tasks:
+Multi-step reasoning for complex tasks with optional MCP tools:
 
 ```bash
+# Standard agent (task decomposition only)
 atlas agent "Build a REST API for user management"
-atlas agent "Create a machine learning pipeline" --provider openai
-atlas agent "Design a caching strategy" --provider mammoth
+
+# With local MCP tools
+atlas agent "Document this project" --use-mcp
+
+# With Docker MCP (recommended for LMStudio)
+atlas agent "Refactor src/llms" --use-mcp --use-docker-mcp
+
+# Cloud providers
+atlas agent "Create a caching strategy" --provider openai
+```
+
+### Document Mode
+Auto-generate project documentation:
+
+```bash
+# Auto-generate + AI enhancement
+atlas document .
+
+# Specific directory
+atlas document ./src/llms
+
+# Only auto-docs (no AI enhancement)
+atlas document . --no-enhance
+
+# With specific provider
+atlas document . --provider mammoth
 ```
 
 ### Plan Mode
@@ -147,12 +184,46 @@ atlas gui 8888        # custom port
 Only one mode can be active at a time (ask, plan, agent, second_brain). The page persists current selection on the server while running.
 
 ### Terminal UI (TUI)
-Start the ASCII-art Terminal UI:
+Start the ASCII-art Terminal UI with MCP support:
 
 ```bash
 atlas tui
 ```
-Choose provider, model, description, and then one of the four modes. Results are displayed directly in the terminal.
+
+Interactive workflow:
+1. Choose provider (lmstudio, ollama, openai, mammoth)
+2. Enter model name
+3. Enter task/description
+4. Choose mode (ask, plan, agent, second_brain)
+5. **For agent**: Choose MCP mode
+   - `1` = No MCP (standard agent)
+   - `2` = Local MCP (direct tool execution)
+   - `3` = Docker MCP (containerized tools) ⭐ **Recommended for LMStudio**
+
+Results are displayed directly in the terminal.
+
+## Docker MCP (Recommended for Local Models)
+
+Start the containerized MCP server:
+
+```bash
+# Start Docker MCP server
+docker-compose up -d mcp-server
+
+# Verify it's running
+curl http://localhost:8000/
+
+# Use with Atlas TUI
+atlas tui  # then choose agent → Docker MCP (3)
+```
+
+**Why Docker MCP?**
+- ✅ Works reliably with LMStudio/Ollama
+- ✅ Secure tool execution in sandbox
+- ✅ Better than standard agent (no hallucination)
+- ✅ Actually reads/writes files
+
+See [mcp-server/QUICKSTART.md](mcp-server/QUICKSTART.md) for detailed guide.
 
 ## Docs
 - Overview: docs/Overview.md
@@ -160,6 +231,9 @@ Choose provider, model, description, and then one of the four modes. Results are
 - Usage Guide: docs/Usage.md
 - Configuration: docs/Configuration.md
 - Providers: docs/Providers.md
+- **MCP Integration**: docs/MCP.md
+- **Docker MCP Quick Start**: mcp-server/QUICKSTART.md
+- **Docker MCP Full Docs**: mcp-server/README.md
 - Contributing: docs/Contributing.md
 - Changelog: CHANGELOG.md
 - Quickstart: QUICKSTART.md

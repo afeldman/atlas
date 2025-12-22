@@ -22,6 +22,10 @@ export interface AtlasConfig {
     apiKey: string;
     url: string;
   };
+  mcp: {
+    serverUrl: string;
+    enabled: boolean;
+  };
   obsidianVaultPath?: string;
   dbDir: string;
   temperature: number;
@@ -44,6 +48,10 @@ const DEFAULT_CONFIG: AtlasConfig = {
   mammoth: {
     apiKey: "",
     url: "https://api.mammouth.ai/v1",
+  },
+  mcp: {
+    serverUrl: "http://localhost:8000",
+    enabled: false,
   },
   obsidianVaultPath: undefined,
   dbDir: ".atlas",
