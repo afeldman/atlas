@@ -154,15 +154,17 @@ atlas tui
 ```
 Choose provider, model, description, and then one of the four modes. Results are displayed directly in the terminal.
 
-## Provider Comparison
+## Docs
+- Overview: docs/Overview.md
+- Architecture: docs/Architecture.md
+- Usage Guide: docs/Usage.md
+- Configuration: docs/Configuration.md
+- Providers: docs/Providers.md
+- Contributing: docs/Contributing.md
+- Changelog: CHANGELOG.md
+- Quickstart: QUICKSTART.md
 
-| Feature | LMStudio | Ollama | OpenAI | Mammoth |
-|---------|----------|--------|--------|---------|
-| **Cost** | Free | Free | $ | $ |
-| **Speed** | Depends | Depends | Fast | Fast |
-| **Offline** | ✓ | ✓ | ✗ | ✗ |
-| **Setup** | Easy | Easy | API Key | API Key |
-| **Best For** | Deep reasoning | Coding | GPT-4 power | Claude models |
+## Provider Comparison
 
 ## Local Setup
 

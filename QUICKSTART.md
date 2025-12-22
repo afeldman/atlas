@@ -158,9 +158,19 @@ atlas ask "Write a short novel" --max-tokens 4000
 | Provider | Speed | Quality | Cost | Offline |
 |----------|-------|---------|------|---------|
 | LMStudio | Fast | High | Free | ✓ |
-| Ollama | Fast | Medium | Free | ✓ |
-| Gemini | Slow | High | $ | ✗ |
-| DeepSeek | Medium | High | $ | ✗ |
+| Ollama   | Fast | Medium | Free | ✓ |
+| OpenAI   | Fast | Very High | $ | ✗ |
+| Mammoth  | Fast | Very High | $ | ✗ |
+
+## GUI & TUI
+
+```bash
+# Start Browser GUI
+atlas gui
+
+# Start Terminal UI
+atlas tui
+```
 
 ## Next Steps
 
