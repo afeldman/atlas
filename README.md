@@ -12,12 +12,12 @@ A powerful TypeScript/Deno CLI for code assistance, planning, and second-brain o
 - **🔷 OpenAI** - GPT-4 & GPT-3.5 (cloud, requires API key)
 - **🧠 Mammoth** - Claude models via Mammoth API (cloud, requires API key)
 
-### 🚀 Four Operating Modes
-1. **ask** - Single-turn prompts to any LLM
-2. **agent** - Multi-step reasoning with task decomposition + MCP tools
-3. **plan** - Break down projects into hierarchical action items
-4. **second_brain** - Query Obsidian vault + ask LLM
-5. **document** - Auto-generate and AI-enhance project documentation
+### 🚀 Operating Modes
+1. **ask** – Single-turn prompts to any LLM
+2. **agent** – Multi-step reasoning with task decomposition + MCP tools
+3. **plan** – Break down projects into hierarchical action items
+4. **second_brain** – Query Obsidian vault + ask LLM
+5. **document** – Auto-generate and AI-enhance project documentation
 
 ### 🔧 MCP (Model Context Protocol) Support
 - **Local MCP** - Direct tool execution on host
@@ -181,7 +181,7 @@ atlas gui              # starts on http://localhost:7777
 atlas gui 8888        # custom port
 ```
 
-Only one mode can be active at a time (ask, plan, agent, second_brain). The page persists current selection on the server while running.
+Nur ein Modus ist gleichzeitig aktiv (ask, plan, agent, second_brain). Die aktuelle Auswahl bleibt während der Laufzeit serverseitig erhalten.
 
 ### Terminal UI (TUI)
 Start the ASCII-art Terminal UI with MCP support:
@@ -217,7 +217,7 @@ curl http://localhost:8000/
 atlas tui  # then choose agent → Docker MCP (3)
 ```
 
-**Why Docker MCP?**
+**Warum Docker MCP?**
 - ✅ Works reliably with LMStudio/Ollama
 - ✅ Secure tool execution in sandbox
 - ✅ Better than standard agent (no hallucination)
@@ -238,9 +238,7 @@ See [mcp-server/QUICKSTART.md](mcp-server/QUICKSTART.md) for detailed guide.
 - Changelog: CHANGELOG.md
 - Quickstart: QUICKSTART.md
 
-## Provider Comparison
-
-## Local Setup
+## Lokale Einrichtung
 
 ### LMStudio
 1. Download from [lmstudio.ai](https://lmstudio.ai)
@@ -254,7 +252,7 @@ See [mcp-server/QUICKSTART.md](mcp-server/QUICKSTART.md) for detailed guide.
 3. Models run on http://localhost:11434
 4. Set in config: `defaultProvider: ollama`
 
-## Cloud Setup
+## Cloud-Einrichtung
 
 ### OpenAI
 1. Get API key from [platform.openai.com](https://platform.openai.com)
@@ -268,10 +266,10 @@ See [mcp-server/QUICKSTART.md](mcp-server/QUICKSTART.md) for detailed guide.
 
 ## Development
 
-### Build
+### Build & Run
 ```bash
 deno check atlas.ts  # Type check
-deno run --allow-all atlas.ts ask "Test"  # Run locally
+deno run --allow-net --allow-read --allow-write --allow-env atlas.ts ask "Test"  # Run locally
 ```
 
 ### Project Structure
@@ -326,3 +324,17 @@ Contributions welcome! Feel free to:
 ---
 
 Made with ❤️ for developers who love LLMs
+
+## Next Steps
+
+- **Sessions:** Mehrere parallele Chats mit benannten Sitzungen verwalten (z. B. pro Thema/Projekt). Empfohlenes Design:
+  - CLI-Flag `--session <name>` für `ask`, `plan`, `agent`, `second_brain`.
+  - Persistenz in `.atlas/sessions/<name>.json` inkl. Nachrichtenverlauf und Metadaten.
+  - TUI/GUI-Auswahl einer aktiven Session; neues/wechseln/löschen.
+  - Optional: Auto-Restore der letzten Session beim Start.
+- **MCP-Verbesserungen:** Robustere Tool-Call-Parsing-Heuristiken, Streaming-Ausgaben und bessere Fehlerdiagnose; saubere Abstimmung mit LMStudio (HTTP-Payloads), um 400-Fehler zu vermeiden.
+- **Dokumentation:** Erweiterte Architekturübersicht und Beispiele für jede Betriebsart; How-to für Docker MCP mit echten Workflows.
+- **Qualität:** Linting/Tests ausbauen, CI-Checks hinzufügen und Beispieltests für Provider-Flows.
+- **Konfiguration:** Session- und Verlaufsoptionen in `config.yaml` (z. B. maximale Verlaufslänge, Autosave, Default-Session).
+
+Hinweis: Die Session-Funktion ist als nächste Implementierung vorgesehen. Bis zur Umsetzung kann der Verlauf manuell in Obsidian oder projektbezogenen Notizen organisiert werden.
