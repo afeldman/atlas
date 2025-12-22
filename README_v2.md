@@ -75,64 +75,120 @@ export OBSIDIAN_VAULT=/path/to/vault
 
 ## Usage
 
-### Ask Mode
+### Ask Mode ✅
 
 Single prompt to an LLM:
 
 ```bash
 atlas ask "Explain async/await in JavaScript"
-atlas ask "Write a function that reverses a string" --save
+atlas ask "Write a function that reverses a string"
 atlas ask "Debug this code" --provider ollama --model mistral
 ```
 
-Options:
-- `--provider` - LLM provider (lmstudio, ollama, gemini, deepseek)
-- `--model` - Model name
-- `--save` - Save response to Obsidian vault
-- `--temperature` - Model temperature (0-1)
-- `--max-tokens` - Max tokens in response
+Features:
+- Single-turn conversations
+- Response streaming
+- Timing information
+- Optional Obsidian saving
 
-### Agent Mode (Coming Soon)
+### Agent Mode ✅
 
 Multi-step reasoning with task decomposition:
 
 ```bash
 atlas agent "Build a REST API for user management"
+atlas agent "Create a machine learning pipeline"
+```
+
+Output:
+```
+🎯 Agent Goal: "Build a REST API for user management"
+
+Step 1/3 - Planning: Breaking down the task...
+✓ Created plan with 5 main tasks
+
+📋 Plan: [reasoning]
+Tasks:
+  1. Design API Schema
+  2. Setup Database
+  3. Implement CRUD Operations
+  4. Add Authentication
+  5. Write Tests
+
+Step 2/3 - Executing: Working through tasks...
+[Task execution with progress]
+
+Step 3/3 - Summarizing results...
+[Comprehensive summary with achievements and next steps]
 ```
 
 Features:
-- Breaks down complex tasks
-- Generates code with multiple LLMs
-- Iterative refinement
-- Saves plan to Obsidian
+- Automatic task decomposition
+- Sequential execution
+- Progress tracking
+- Comprehensive summary
+- Saves to Obsidian with full context
+- Configurable max steps
 
-### Second Brain Mode (Coming Soon)
+### Second Brain Mode ✅
 
-Query Obsidian vault and ask LLM:
+Query Obsidian vault and augment with LLM:
 
 ```bash
 atlas second_brain "How do I deploy to Kubernetes?"
+atlas second_brain "What's our company's deployment process?"
 ```
 
 Features:
-- Searches vault for relevant notes
+- Searches existing Obsidian notes
 - Augments with LLM knowledge
-- Creates new notes with citations
+- Creates new notes with sources
+- Maintains context from vault
 - Auto-generates backlinks
+- Prevents duplication
 
-### Plan Mode (Coming Soon)
+Requirements:
+- Set `obsidianVaultPath` in config
+- Must have Obsidian vault initialized
 
-Decompose tasks into action items:
+### Plan Mode ✅
+
+Hierarchical project planning and decomposition:
 
 ```bash
-atlas plan "Create a web scraper for news articles"
+atlas plan "Develop a machine learning model for image classification"
+atlas plan "Build a mobile app for task management"
+```
+
+Output:
+```
+📋 Develop ML model for image classification
+Description: Build an advanced image classification system
+Scope: [boundaries and limitations]
+Estimated Time: 2 months
+
+Tasks:
+1. 🔴 Data Collection and Preprocessing (2 weeks)
+   Collect and prepare diverse dataset
+   1.1 ○ Dataset Selection (~1 week)
+   1.2 ○ Data Cleaning (~1 week)
+
+2. 🔴 Model Development (1 month)
+   Design and train deep learning model
+   2.1 ○ Model Design (~2 weeks)
+   2.2 ○ Training (~2 weeks)
+
+3. 🔴 Evaluation & Deployment (1 week)
+   Test and deploy the model
 ```
 
 Features:
-- Hierarchical task decomposition
-- Time estimates
-- Checklist format
-- Export to Obsidian
+- 2-level hierarchical breakdown (configurable)
+- Priority levels: 🔴 High, 🟡 Medium, 🟢 Low
+- Time estimates for each task
+- Checklist format for Obsidian
+- Scope and deliverables definition
+- Exports to markdown checklist
 
 ### Other Commands
 
@@ -240,25 +296,18 @@ deno task test
 - [x] LMStudio provider
 - [x] Ollama provider
 - [x] Ask command
-- [ ] Agent mode with reasoning loop
-- [ ] Second brain (Obsidian search + LLM)
-- [ ] Plan mode (task decomposition)
+- [x] Agent mode with reasoning loop
+- [x] Second brain (Obsidian search + LLM)
+- [x] Plan mode (task decomposition)
 - [ ] Gemini provider
 - [ ] DeepSeek provider
 - [ ] Web UI dashboard
 - [ ] Plugin system
 - [ ] Multi-language support
+- [ ] Voice input/output
 
-## License
+## Status
 
-MIT
-
-## Author
-
-Anton Feldmann
-
----
-
-**Status**: v2.0.0-beta (Ask mode working, other modes coming)
+**Current Version: v2.0.0-beta** (All core features implemented and tested)
 
 Enjoy building with Atlas! 🚀

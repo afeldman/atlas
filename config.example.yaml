@@ -1,0 +1,43 @@
+# Atlas CLI Configuration
+# Copy to ~/.config/atlas/config.yaml and adjust settings
+
+# Default LLM provider
+# Options: lmstudio (recommended), ollama, gemini, deepseek
+defaultProvider: lmstudio
+
+# Default model for each provider
+# LMStudio: deepseek-coder-33b-instruct (recommended), mistral, llama2
+# Ollama: mistral, llama2, neural-chat
+defaultModel: deepseek-coder-33b-instruct
+
+# LMStudio Configuration
+# Must have LMStudio running on this URL
+lmstudio:
+  url: http://127.0.0.1:1234
+
+# Ollama Configuration
+# Must have Ollama running on this URL
+ollama:
+  url: http://localhost:11434
+
+# Obsidian Vault Path (optional, but required for Second Brain mode)
+# Leave blank if you don't use Obsidian
+obsidianVaultPath: /Users/your-username/Documents/Obsidian/Vault
+
+# Local database directory for Atlas
+# Will store conversation history, plans, etc.
+dbDir: .atlas
+
+# Default temperature for LLM responses
+# Range: 0-1 (lower = more deterministic, higher = more creative)
+temperature: 0.7
+
+# Default maximum tokens for LLM responses
+# Adjust based on model capabilities
+maxTokens: 2000
+
+# Optional: API keys for cloud providers (if using)
+# gemini:
+#   apiKey: your-api-key-here
+# deepseek:
+#   apiKey: your-api-key-here
