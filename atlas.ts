@@ -35,8 +35,14 @@ async function main() {
     console.log("  atlas providers                 Show available LLM providers");
     console.log("  atlas init                      Initialize in current directory");
     console.log("  atlas config                    Show configuration");
+    console.log("\nProviders:");
+    console.log("  lmstudio                        Local DeepSeek (free, offline)");
+    console.log("  ollama                          Local Mistral/Llama (free, offline)");
+    console.log("  openai                          GPT-4/3.5 (cloud, $)");
+    console.log("  mammoth                         Claude via Mammoth ($)");
     console.log("\nExamples:");
     console.log('  atlas ask "Explain async/await in JavaScript"');
+    console.log('  atlas ask "Your question" --provider openai --model gpt-4');
     console.log('  atlas agent "Build a REST API for user management"');
     console.log('  atlas second_brain "How do I deploy to Kubernetes?"');
     console.log('  atlas plan "Create a web scraper for news articles"');

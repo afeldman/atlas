@@ -6,6 +6,7 @@
 import type { ChatMessage, ChatResponse, LLMConfig, LLMProvider } from "./types.ts";
 import { LMStudioProvider } from "./lmstudio.ts";
 import { OllamaProvider } from "./ollama.ts";
+import { OpenAIProvider, MammothProvider } from "./openai.ts";
 
 export class LLMManager {
   private providers: Map<string, LLMProvider> = new Map();
@@ -14,6 +15,8 @@ export class LLMManager {
   constructor() {
     this.registerProvider("lmstudio", new LMStudioProvider());
     this.registerProvider("ollama", new OllamaProvider());
+    this.registerProvider("openai", new OpenAIProvider());
+    this.registerProvider("mammoth", new MammothProvider());
   }
 
   registerProvider(name: string, provider: LLMProvider): void {

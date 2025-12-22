@@ -39,6 +39,12 @@ export async function askCommand(
       llmConfig.apiUrl = config.lmstudio.url;
     } else if (provider === "ollama") {
       llmConfig.apiUrl = config.ollama.url;
+    } else if (provider === "openai") {
+      llmConfig.apiUrl = config.openai.url;
+      llmConfig.apiKey = config.openai.apiKey || Deno.env.get("OPENAI_API_KEY");
+    } else if (provider === "mammoth") {
+      llmConfig.apiUrl = config.mammoth.url;
+      llmConfig.apiKey = config.mammoth.apiKey || Deno.env.get("MAMMOTH_API_KEY");
     }
 
     const response = await llmManager.chat(

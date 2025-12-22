@@ -6,12 +6,20 @@
 import { parse as parseYaml } from "https://deno.land/std@0.208.0/yaml/mod.ts";
 
 export interface AtlasConfig {
-  defaultProvider: "lmstudio" | "ollama" | "gemini" | "deepseek";
+  defaultProvider: "lmstudio" | "ollama" | "openai" | "mammoth" | "gemini" | "deepseek";
   defaultModel: string;
   lmstudio: {
     url: string;
   };
   ollama: {
+    url: string;
+  };
+  openai: {
+    apiKey: string;
+    url: string;
+  };
+  mammoth: {
+    apiKey: string;
     url: string;
   };
   obsidianVaultPath?: string;
@@ -28,6 +36,14 @@ const DEFAULT_CONFIG: AtlasConfig = {
   },
   ollama: {
     url: "http://localhost:11434",
+  },
+  openai: {
+    apiKey: "",
+    url: "https://api.openai.com/v1",
+  },
+  mammoth: {
+    apiKey: "",
+    url: "https://api.mammouth.ai/v1",
   },
   obsidianVaultPath: undefined,
   dbDir: ".atlas",
