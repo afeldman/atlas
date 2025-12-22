@@ -14,6 +14,9 @@ import {
   showSuccess,
 } from "./src/ui/index.ts";
 import { askCommand } from "./src/commands/ask.ts";
+import { agentCommand } from "./src/commands/agent.ts";
+import { secondBrainCommand } from "./src/commands/second_brain.ts";
+import { planCommand } from "./src/commands/plan.ts";
 import { llmManager } from "./src/llms/manager.ts";
 
 async function main() {
@@ -26,13 +29,17 @@ async function main() {
     showMenu();
     console.log("Usage:");
     console.log("  atlas ask <prompt>              Ask a question");
+    console.log("  atlas agent <goal>              Multi-step agent reasoning");
+    console.log("  atlas second_brain <query>      Query Obsidian + LLM");
+    console.log("  atlas plan <description>        Create project plan");
     console.log("  atlas providers                 Show available LLM providers");
     console.log("  atlas init                      Initialize in current directory");
     console.log("  atlas config                    Show configuration");
     console.log("\nExamples:");
     console.log('  atlas ask "Explain async/await in JavaScript"');
-    console.log('  atlas ask "Write a fibonacci function" --save');
-    console.log("  atlas ask --provider ollama --model mistral \"Your question\"");
+    console.log('  atlas agent "Build a REST API for user management"');
+    console.log('  atlas second_brain "How do I deploy to Kubernetes?"');
+    console.log('  atlas plan "Create a web scraper for news articles"');
     return;
   }
 
@@ -48,6 +55,36 @@ async function main() {
       Deno.exit(1);
     }
     await askCommand(prompt, config);
+    return;
+  }
+
+  if (command === "agent") {
+    const goal = args.slice(1).join(" ");
+    if (!goal) {
+      showError("No goal provided");
+      Deno.exit(1);
+    }
+    await agentCommand(goal, config);
+    return;
+  }
+
+  if (command === "second_brain") {
+    const query = args.slice(1).join(" ");
+    if (!query) {
+      showError("No query provided");
+      Deno.exit(1);
+    }
+    await secondBrainCommand(query, config, { createNew: true });
+    return;
+  }
+
+  if (command === "plan") {
+    const description = args.slice(1).join(" ");
+    if (!description) {
+      showError("No description provided");
+      Deno.exit(1);
+    }
+    await planCommand(description, config, { saveToObsidian: true });
     return;
   }
 
