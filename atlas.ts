@@ -18,6 +18,8 @@ import { agentCommand } from "./src/commands/agent.ts";
 import { secondBrainCommand } from "./src/commands/second_brain.ts";
 import { planCommand } from "./src/commands/plan.ts";
 import { llmManager } from "./src/llms/manager.ts";
+import { guiCommand } from "./src/gui/command.ts";
+import { tuiCommand } from "./src/tui/command.ts";
 
 async function main() {
   const config = await loadConfig();
@@ -35,6 +37,8 @@ async function main() {
     console.log("  atlas providers                 Show available LLM providers");
     console.log("  atlas init                      Initialize in current directory");
     console.log("  atlas config                    Show configuration");
+    console.log("  atlas gui                       Launch simple GUI (local server)");
+    console.log("  atlas tui                       Terminal UI (ASCII art)");
     console.log("\nProviders:");
     console.log("  lmstudio                        Local DeepSeek (free, offline)");
     console.log("  ollama                          Local Mistral/Llama (free, offline)");
@@ -107,6 +111,17 @@ async function main() {
     return;
   }
 
+  if (command === "gui") {
+    const portArg = args[1];
+    const port = portArg ? Number(portArg) : 7777;
+    if (Number.isNaN(port)) {
+      showError("Invalid port");
+      Deno.exit(1);
+    }
+    await guiCommand({ port });
+    return;
+  }
+
   if (command === "init") {
     try {
       await Deno.mkdir(".atlas", { recursive: true });
@@ -125,6 +140,11 @@ async function main() {
 
   if (command === "config") {
     console.log(JSON.stringify(config, null, 2));
+    return;
+  }
+
+  if (command === "tui") {
+    await tuiCommand(config);
     return;
   }
 

@@ -136,6 +136,24 @@ atlas second_brain "What's our architecture for authentication?"
 atlas second_brain "Summarize recent design decisions" --provider openai
 ```
 
+### GUI
+Launch a simple GUI with four exclusive buttons:
+
+```bash
+atlas gui              # starts on http://localhost:7777
+atlas gui 8888        # custom port
+```
+
+Only one mode can be active at a time (ask, plan, agent, second_brain). The page persists current selection on the server while running.
+
+### Terminal UI (TUI)
+Start the ASCII-art Terminal UI:
+
+```bash
+atlas tui
+```
+Choose provider, model, description, and then one of the four modes. Results are displayed directly in the terminal.
+
 ## Provider Comparison
 
 | Feature | LMStudio | Ollama | OpenAI | Mammoth |

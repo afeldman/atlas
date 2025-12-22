@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Atlas GUI</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <img src="/logo" alt="Atlas" class="logo" onerror="this.style.display='none'" />
+        <h1>Atlas – Auswahl</h1>
+        <p>Verbindung & Modell wählen, Aufgabe beschreiben, Modus aktivieren.</p>
+      </header>
+
+      <main>
+        <section class="config">
+          <label class="field">
+            <span>Provider</span>
+            <select id="provider"></select>
+          </label>
+          <label class="field">
+            <span>Model</span>
+            <input id="model" type="text" placeholder="z.B. gpt-4, claude-3.5-sonnet, mistral" />
+          </label>
+        </section>
+
+        <section class="desc">
+          <label class="field">
+            <span>Beschreibung</span>
+            <textarea id="description" rows="5" placeholder="Beschreibe kurz, was zu tun ist..."></textarea>
+          </label>
+        </section>
+
+        <section class="answer">
+          <label class="field">
+            <span>Antwort</span>
+            <textarea id="answer" rows="10" readonly placeholder="Antwort erscheint hier..."></textarea>
+          </label>
+        </section>
+
+        <section class="buttons" id="buttons">
+          <button data-mode="ask" class="btn">ask</button>
+          <button data-mode="plan" class="btn">plan</button>
+          <button data-mode="agent" class="btn">agent</button>
+          <button data-mode="second_brain" class="btn">second_brain</button>
+        </section>
+        <div class="status">Aktiv: <span id="active">...</span></div>
+      </main>
+
+      <footer>
+        <small>Atlas GUI – lokal auf deinem Rechner</small>
+      </footer>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
