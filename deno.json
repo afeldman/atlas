@@ -13,10 +13,10 @@
     "dev": "deno run --allow-net --allow-read --allow-write --allow-env src/dev.ts",
     "build": "deno run --allow-net --allow-read --allow-write --allow-env atlas.ts",
     "test": "deno test --allow-net --allow-read --allow-write --allow-env",
-    "install": "deno install -n atlas --allow-net --allow-read --allow-write --allow-env --reload ./atlas.ts",
+    "install": "deno install --global --allow-net --allow-read --allow-write --allow-env ./atlas.ts",
     "check": "deno check atlas.ts"
   },
-  "lock": false,
+  "lock": true,
   "fmt": {
     "lineWidth": 100,
     "indentWidth": 2,

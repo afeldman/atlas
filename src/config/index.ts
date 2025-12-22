@@ -3,7 +3,7 @@
  * Loads config from ~/.config/atlas/config.yaml or env vars
  */
 
-import { parse as parseYaml } from "std/yaml/mod.ts";
+import { parse as parseYaml } from "https://deno.land/std@0.208.0/yaml/mod.ts";
 
 export interface AtlasConfig {
   defaultProvider: "lmstudio" | "ollama" | "gemini" | "deepseek";
