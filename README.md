@@ -1,340 +1,491 @@
-# Atlas CLI - Multi-LLM Agent & Second Brain
+# Atlas - Multi-Agent AI Orchestration System
 
-![Atlas Logo](docu/logo1.png)
+[![Go Version](https://img.shields.io/badge/Go-1.23+-00ADD8?style=flat&logo=go)](https://go.dev/)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Tests](https://img.shields.io/badge/tests-passing-brightgreen.svg)](atlas/internal)
 
-A powerful TypeScript/Deno CLI for code assistance, planning, and second-brain operations powered by multiple LLMs.
+**Atlas** ist ein Production-Grade Multi-Agent AI Orchestration System, vollständig in Go implementiert, mit Model Context Protocol (MCP) Integration für flexible LLM-Provider-Unterstützung.
 
-## Features
+## 🎯 Features
 
-### 🎯 Multiple LLM Support
-- **🖥️ LMStudio** - Local inference (OpenAI-compatible, free, offline)
-- **🐫 Ollama** - Local models like Mistral & Llama (free, offline)
-- **🔷 OpenAI** - GPT-4 & GPT-3.5 (cloud, requires API key)
-- **🧠 Mammoth** - Claude models via Mammoth API (cloud, requires API key)
+- **Multi-Agent Workflow**: Orchestrierung von Product Owner → Developer → Customer Agents
+- **MCP Protocol**: Abstraktion für beliebige LLM-Provider (OpenAI, Anthropic, Ollama, etc.)
+- **Agent Documentation**: Ralph-inspiriertes `agent.md` System für kontinuierliches Lernen
+- **Tool System**: Filesystem, Terminal und Git Integration
+- **CLI Interface**: Cobra-basierte Commands für alle Operationen
+- **Production-Ready**: Umfassende Tests, Error Handling, Logging
 
-### 🚀 Operating Modes
-1. **ask** – Single-turn prompts to any LLM
-2. **agent** – Multi-step reasoning with task decomposition + MCP tools
-3. **plan** – Break down projects into hierarchical action items
-4. **second_brain** – Query Obsidian vault + ask LLM
-5. **document** – Auto-generate and AI-enhance project documentation
+## 🚀 Quick Start
 
-### 🔧 MCP (Model Context Protocol) Support
-- **Local MCP** - Direct tool execution on host
-- **Docker MCP** - Containerized tools in sandbox
-- **5 Tools** - read_file, write_file, list_files, run_command, read_git
-- **Works with all LLMs** - Even local models like LMStudio
-
-### 📝 Obsidian Integration
-- Save responses to your vault automatically
-- Query existing notes for context
-- Generate backlinks and references
-- Organized by project/topic
-
-### 🎨 Beautiful CLI
-- ASCII art welcome screen
-- Colored output with icons
-- Loading spinners
-- Real-time provider status
-
-## Installation
-
-### Requirements
-- Deno 1.40+ ([install](https://deno.com))
-
-### Quick Install
+### Installation
 
 ```bash
-deno install -n atlas --allow-net --allow-read --allow-write --allow-env \
-  https://raw.githubusercontent.com/afeldman/atlas/master/atlas.ts
-```
-
-### From Source
-
-```bash
+# Repository klonen
 git clone https://github.com/afeldman/atlas.git
-cd atlas
-deno install -n atlas --allow-net --allow-read --allow-write --allow-env \
-  --reload ./atlas.ts
+cd atlas/atlas
+
+# Binary kompilieren
+go build -o atlas ./cmd/atlas
+
+# Installation (optional)
+sudo mv atlas /usr/local/bin/
 ```
 
-## Configuration
+### Konfiguration
 
-Create `~/.config/atlas/config.yaml`:
+```bash
+# Beispiel-Konfiguration kopieren
+cp config.example.yaml ~/.atlas/config.yaml
 
+# Konfiguration bearbeiten
+vim ~/.atlas/config.yaml
+```
+
+Minimale Konfiguration:
 ```yaml
-# Default provider and model
-defaultProvider: lmstudio
-defaultModel: deepseek-coder-33b-instruct
+providers:
+  openai:
+    type: mcp
+    baseURL: http://localhost:3000
+    model: gpt-4
 
-# Local Providers (free, no API key needed)
-lmstudio:
-  url: http://127.0.0.1:1234
+agents:
+  po:
+    provider: openai
+    model: gpt-4
+    maxRetries: 3
+    timeout: 60
+  developer:
+    provider: openai
+    model: gpt-4
+  customer:
+    provider: openai
+    model: gpt-4
 
-ollama:
-  url: http://localhost:11434
-
-# Cloud Providers (API keys required)
-openai:
-  url: https://api.openai.com/v1
-  apiKey: ${OPENAI_API_KEY}
-
-mammoth:
-  url: https://api.mammouth.ai/v1
-  apiKey: ${MAMMOTH_API_KEY}
-
-# MCP (Model Context Protocol) - Docker server for tools
-mcp:
-  serverUrl: http://localhost:8000
-  enabled: false  # true = always use Docker MCP
-
-# Obsidian Integration
-obsidianVaultPath: /Users/you/Obsidian/Vault
-
-# LLM Parameters
-temperature: 0.7
-maxTokens: 2000
-dbDir: .atlas
+logging:
+  level: info
+  format: text
 ```
 
-### Environment Variables
+### Erste Schritte
 
 ```bash
-# Cloud provider API keys
-export OPENAI_API_KEY="sk-..."
-export MAMMOTH_API_KEY="your-key"
+# Agent-Dokumentation initialisieren
+atlas agent init my-project
 
-# Override config path
-export ATLAS_CONFIG=~/.config/atlas
+# Multi-Agent Workflow ausführen
+atlas run "Erstelle eine REST API für Benutzerverwaltung"
+
+# Agent-Dokumentation anzeigen
+atlas agent show
+
+# Verfügbare Models anzeigen
+atlas models
+
+# System-Diagnostik
+atlas doctor
 ```
 
-## Usage
+## 📖 Documentation
 
-### Ask Mode
-Single-turn conversations with any LLM:
+- **[Architecture](docs/Architecture.md)**: Systemdesign und Komponenten
+- **[Configuration](docs/Configuration.md)**: Detaillierte Konfigurationsoptionen
+- **[MCP Protocol](docs/MCP.md)**: Model Context Protocol Integration
+- **[Agent Documentation](docs/AgentDocumentation.md)**: agent.md System und Ralph-Parallelen
+- **[Usage Guide](docs/Usage.md)**: Umfassende Nutzungsbeispiele
+- **[Contributing](docs/Contributing.md)**: Contribution Guidelines
 
-```bash
-# Use default provider
-atlas ask "How do I center a div with CSS?"
+## 🏗️ Architecture
 
-# Specify provider and model
-atlas ask "Write a Fibonacci function" --provider openai --model gpt-4
-atlas ask "Explain quantum computing" --provider mammoth --model claude-3.5-sonnet
-atlas ask "Refactor this code" --provider ollama --model mistral
+```
+┌─────────────────────────────────────────────────┐
+│                CLI (Cobra)                       │
+│  atlas run "user task"                          │
+└─────────────────────────────────────────────────┘
+                     │
+┌─────────────────────────────────────────────────┐
+│         Orchestrator (Multi-Agent)              │
+│  PO → Developer → Customer                      │
+│     (sequential with dependency passing)        │
+└─────────────────────────────────────────────────┘
+                     │
+┌─────────────────────────────────────────────────┐
+│         Agent Documentation Manager             │
+│  Tracks learnings, gotchas, workflow steps     │
+└─────────────────────────────────────────────────┘
+                     │
+┌─────────────────────────────────────────────────┐
+│       MCP Client (LLM Abstraction)              │
+│  Chat, Stream, Health                           │
+└─────────────────────────────────────────────────┘
+                     │
+        ┌────────────┼────────────┬────────────┐
+        │            │            │            │
+    ┌────────┐  ┌────────┐  ┌────────┐  ┌────────┐
+    │OpenAI  │  │Anthropic│  │Ollama  │  │Custom  │
+    │API     │  │API     │  │Local   │  │Models  │
+    └────────┘  └────────┘  └────────┘  └────────┘
 ```
 
-### Agent Mode
-Multi-step reasoning for complex tasks with optional MCP tools:
+### Projekt-Struktur
 
-```bash
-# Standard agent (task decomposition only)
-atlas agent "Build a REST API for user management"
-
-# With local MCP tools
-atlas agent "Document this project" --use-mcp
-
-# With Docker MCP (recommended for LMStudio)
-atlas agent "Refactor src/llms" --use-mcp --use-docker-mcp
-
-# Cloud providers
-atlas agent "Create a caching strategy" --provider openai
-```
-
-### Document Mode
-Auto-generate project documentation:
-
-```bash
-# Auto-generate + AI enhancement
-atlas document .
-
-# Specific directory
-atlas document ./src/llms
-
-# Only auto-docs (no AI enhancement)
-atlas document . --no-enhance
-
-# With specific provider
-atlas document . --provider mammoth
-```
-
-### Plan Mode
-Break down projects into hierarchical action items:
-
-```bash
-atlas plan "Build a web app for task management"
-atlas plan "Setup CI/CD pipeline" --provider openai
-```
-
-### Second Brain
-Query your Obsidian vault and get LLM-powered insights:
-
-```bash
-atlas second_brain "What's our architecture for authentication?"
-atlas second_brain "Summarize recent design decisions" --provider openai
-```
-
-### GUI
-Launch a simple GUI with four exclusive buttons:
-
-```bash
-atlas gui              # starts on http://localhost:7777
-atlas gui 8888        # custom port
-```
-
-Nur ein Modus ist gleichzeitig aktiv (ask, plan, agent, second_brain). Die aktuelle Auswahl bleibt während der Laufzeit serverseitig erhalten.
-
-### Terminal UI (TUI)
-Start the ASCII-art Terminal UI with MCP support:
-
-```bash
-atlas tui
-```
-
-Interactive workflow:
-1. Choose provider (lmstudio, ollama, openai, mammoth)
-2. Enter model name
-3. Enter task/description
-4. Choose mode (ask, plan, agent, second_brain)
-5. **For agent**: Choose MCP mode
-   - `1` = No MCP (standard agent)
-   - `2` = Local MCP (direct tool execution)
-   - `3` = Docker MCP (containerized tools) ⭐ **Recommended for LMStudio**
-
-Results are displayed directly in the terminal.
-
-## Docker MCP (Recommended for Local Models)
-
-Start the containerized MCP server:
-
-```bash
-# Start Docker MCP server
-docker-compose up -d mcp-server
-
-# Verify it's running
-curl http://localhost:8000/
-
-# Use with Atlas TUI
-atlas tui  # then choose agent → Docker MCP (3)
-```
-
-**Warum Docker MCP?**
-- ✅ Works reliably with LMStudio/Ollama
-- ✅ Secure tool execution in sandbox
-- ✅ Better than standard agent (no hallucination)
-- ✅ Actually reads/writes files
-
-See [mcp-server/QUICKSTART.md](mcp-server/QUICKSTART.md) for detailed guide.
-
-## Docs
-- Overview: docs/Overview.md
-- Architecture: docs/Architecture.md
-- Usage Guide: docs/Usage.md
-- Configuration: docs/Configuration.md
-- Providers: docs/Providers.md
-- **MCP Integration**: docs/MCP.md
-- **Docker MCP Quick Start**: mcp-server/QUICKSTART.md
-- **Docker MCP Full Docs**: mcp-server/README.md
-- Contributing: docs/Contributing.md
-- Changelog: CHANGELOG.md
-- Quickstart: QUICKSTART.md
-
-## Lokale Einrichtung
-
-### LMStudio
-1. Download from [lmstudio.ai](https://lmstudio.ai)
-2. Load a model (e.g., deepseek-coder-33b-instruct)
-3. Start local server on port 1234
-4. Set in config: `defaultProvider: lmstudio`
-
-### Ollama
-1. Download from [ollama.ai](https://ollama.ai)
-2. Pull a model: `ollama pull mistral`
-3. Models run on http://localhost:11434
-4. Set in config: `defaultProvider: ollama`
-
-## Cloud-Einrichtung
-
-### OpenAI
-1. Get API key from [platform.openai.com](https://platform.openai.com)
-2. Set environment variable: `export OPENAI_API_KEY="sk-..."`
-3. Run: `atlas ask "Your prompt" --provider openai --model gpt-4`
-
-### Mammoth (Claude)
-1. Get API key from [mammouth.ai](https://mammouth.ai)
-2. Set environment variable: `export MAMMOTH_API_KEY="your-key"`
-3. Run: `atlas ask "Your prompt" --provider mammoth --model claude-3.5-sonnet`
-
-## Development
-
-### Build & Run
-```bash
-deno check atlas.ts  # Type check
-deno run --allow-net --allow-read --allow-write --allow-env atlas.ts ask "Test"  # Run locally
-```
-
-### Project Structure
 ```
 atlas/
-├── atlas.ts                    # Entry point
-├── src/
-│   ├── llms/                   # Provider implementations
-│   │   ├── types.ts           # Interfaces
-│   │   ├── lmstudio.ts        # LMStudio provider
-│   │   ├── ollama.ts          # Ollama provider
-│   │   ├── openai.ts          # OpenAI + Mammoth providers
-│   │   └── manager.ts         # Provider routing
-│   ├── commands/               # Operating modes
-│   │   ├── ask.ts            # Single-turn prompts
-│   │   ├── agent.ts          # Multi-step reasoning
-│   │   ├── plan.ts           # Project planning
-│   │   └── second_brain.ts   # Obsidian integration
-│   ├── config/                # Configuration
-│   ├── ui/                    # CLI output formatting
-│   └── obsidian/              # Vault integration
-├── deno.json                  # Project manifest
-└── config.example.yaml        # Config template
+├── cmd/atlas/                    # CLI Entry Points
+│   ├── main.go                   # Hauptprogramm
+│   └── agent.go                  # Agent-Management Commands
+├── internal/
+│   ├── agents/                   # Agent Implementierungen
+│   │   ├── types.go              # Agent Interface
+│   │   ├── po_agent.go           # Product Owner Agent
+│   │   ├── developer_agent.go    # Developer Agent
+│   │   ├── customer_agent.go     # Customer/Reviewer Agent
+│   │   └── agents_test.go        # Tests (8)
+│   ├── orchestrator/             # Multi-Agent Orchestrierung
+│   │   ├── orchestrator.go       # Workflow Koordination
+│   │   ├── types.go              # Request/Result Typen
+│   │   └── orchestrator_test.go  # Tests (8)
+│   ├── mcp/                      # Model Context Protocol Client
+│   │   ├── client.go             # MCP Client
+│   │   ├── types.go              # Protocol Types
+│   │   ├── chat.go               # Chat/Stream Methods
+│   │   ├── health.go             # Health Checks
+│   │   └── client_test.go        # Tests (6)
+│   ├── manager/                  # Agent Documentation Manager
+│   │   ├── agent_doc.go          # AgentDoc Structures
+│   │   ├── manager.go            # File I/O
+│   │   ├── orchestrator_integration.go  # Workflow Integration
+│   │   └── manager_test.go       # Tests (5)
+│   ├── config/                   # Konfigurationsmanagement
+│   │   ├── config.go             # Config Loading (Viper)
+│   │   └── config_test.go        # Tests (11)
+│   ├── tools/                    # Tool System
+│   │   ├── tools.go              # Filesystem/Terminal/Git
+│   │   └── tools_test.go         # Tests (17)
+│   └── integration_test.go       # Integration Tests (6)
+├── docs/                         # Dokumentation
+│   ├── Architecture.md
+│   ├── Configuration.md
+│   ├── MCP.md
+│   ├── AgentDocumentation.md
+│   ├── Usage.md
+│   └── Contributing.md
+├── go.mod                        # Go Module Definition
+└── config.example.yaml           # Beispiel-Konfiguration
 ```
 
-## Troubleshooting
+## 🧪 Testing
 
-### "Provider not found"
-- Ensure LMStudio/Ollama is running on the correct port
-- Check your config.yaml has correct URLs
+```bash
+# Alle Tests ausführen
+go test ./... -v
 
-### "API key missing"
-- Set environment variables: `export OPENAI_API_KEY="..."`
-- Or add to ~/.config/atlas/config.yaml
+# Mit Coverage
+go test ./... -cover
 
-### "Cannot find module"
-- Run: `deno cache --reload atlas.ts`
-- Restart your terminal
+# Nur bestimmte Module
+go test ./internal/agents -v
+go test ./internal/orchestrator -v
+go test ./internal/mcp -v
+go test ./internal/manager -v
 
-## License
+# Integrationstest
+go test ./internal -v -run TestFull
+```
 
-Apache License 2.0 - See [LICENSE](LICENSE) file
+**Test Coverage**:
+- **agents**: 8 Tests ✅
+- **orchestrator**: 8 Tests ✅
+- **mcp**: 6 Tests ✅
+- **manager**: 5 Tests ✅
+- **config**: 11 Tests ✅
+- **tools**: 17 Tests ✅
+- **integration**: 6 Tests ✅
+- **Gesamt**: 61 Tests
 
-## Contributing
+## 🔧 Development
 
-Contributions welcome! Feel free to:
-- Report bugs
-- Suggest features
-- Submit pull requests
-- Improve documentation
+```bash
+# Lokale Entwicklung
+go run ./cmd/atlas run "test task"
+
+# Mit Debug-Logging
+SLOG_LEVEL=debug go run ./cmd/atlas run "test"
+
+# Binary bauen
+go build -o atlas ./cmd/atlas
+
+# Tests während Entwicklung
+go test -v ./internal/... -count=1
+```
+
+### Entwicklungsrichtlinien
+
+- **Go Conventions**: Folgt Go Best Practices
+- **Error Handling**: Strukturiertes Logging überall
+- **Testing**: Unit Tests für alle Module erforderlich
+- **Documentation**: Godoc-kompatible Kommentare
+- **Architecture**: Clean separation of concerns
+
+Siehe [Contributing.md](docs/Contributing.md) für Details.
+
+## 🎨 CLI Commands
+
+### Haupt-Commands
+
+```bash
+# Multi-Agent Workflow starten
+atlas run "Erstelle eine REST API für Benutzer"
+
+# Schnelle LLM-Anfrage
+atlas ask "Was ist Go?"
+
+# Verfügbare Models
+atlas models
+
+# Konfiguration initialisieren
+atlas config init
+
+# System-Diagnostik
+atlas doctor
+```
+
+### Agent Management
+
+```bash
+# Agent-Dokumentation initialisieren
+atlas agent init <project-name>
+
+# Vollständige Dokumentation anzeigen
+atlas agent show
+
+# Status-Übersicht
+atlas agent summary
+
+# Agents auflisten
+atlas agent list-agents
+
+# Learnings anzeigen
+atlas agent learnings
+
+# Common Gotchas
+atlas agent gotchas
+```
+
+## 🤖 Agent System
+
+Atlas nutzt ein 3-Agenten-System für komplexe Aufgaben:
+
+### 1. Product Owner Agent
+- **Rolle**: Requirements Engineering
+- **Input**: User Request + Context
+- **Output**: User Stories, Akzeptanzkriterien, technische Anforderungen
+- **Prompt**: Deutsch, 0.7 Temperature, 2000 Max Tokens
+
+### 2. Developer Agent  
+- **Rolle**: Code-Implementierung
+- **Input**: PO Output + User Request
+- **Output**: Code, Architektur, Tests, Dokumentation
+- **Prompt**: Deutsch, 0.5 Temperature, 4000 Max Tokens
+
+### 3. Customer Agent
+- **Rolle**: Quality Assurance & Review
+- **Input**: Developer Code + PO Requirements
+- **Output**: Review, Verbesserungsvorschläge, Qualitätscheck
+- **Prompt**: Deutsch, 0.6 Temperature, 2000 Max Tokens
+
+Die Agents werden sequentiell ausgeführt mit Dependency-Passing über `PrevOutput` Map.
+
+## 📊 Agent Documentation System
+
+Atlas bietet ein Ralph-inspiriertes `agent.md` System:
+
+```yaml
+# agent.md Structure
+agents:
+  - name: ProductOwner
+    role: Requirements Engineering
+    system_prompt: "..."
+    
+workflow_steps:
+  - id: 1
+    name: Requirements Analysis
+    agent: ProductOwner
+    status: completed
+    
+learnings:
+  - iteration: 1
+    agent: Developer
+    pattern: "Error handling pattern XYZ works well"
+    
+gotchas:
+  - area: MCP Integration
+    issue: "Timeout on large requests"
+    solution: "Increase timeout in config"
+```
+
+Siehe [AgentDocumentation.md](docs/AgentDocumentation.md) für Details.
+
+## 🔌 MCP Integration
+
+Atlas nutzt das Model Context Protocol für LLM-Provider-Abstraktion:
+
+```go
+// Beliebiger Provider über MCP
+client := mcp.NewMCPClient("http://localhost:3000")
+response, err := client.Chat(ctx, mcp.ChatRequest{
+    Messages: []mcp.ChatMessage{{
+        Role:    "user",
+        Content: "Hello",
+    }},
+    Model: "gpt-4",
+})
+```
+
+**Unterstützte Provider**:
+- OpenAI (via MCP Server)
+- Anthropic Claude (via MCP Server)
+- Ollama (lokal via MCP Server)
+- LM Studio (lokal via MCP Server)
+- Custom Models (eigener MCP Server)
+
+Siehe [MCP.md](docs/MCP.md) für Implementierungsdetails.
+
+## 🛠️ Tools
+
+Atlas bietet integrierte Tools für Agents:
+
+- **Filesystem**: Lesen/Schreiben von Dateien (`NewFilesystemTool`)
+- **Terminal**: Command Execution (`NewTerminalTool`)
+- **Git**: Repository Operations (`NewGitTool`)
+
+```go
+// Tool System
+mgr := tools.NewToolManager()
+mgr.Register(tools.NewFilesystemTool(true, []string{"/tmp"}))
+mgr.Register(tools.NewTerminalTool(true, []string{"echo", "ls"}))
+mgr.Register(tools.NewGitTool(true, "/project"))
+
+result, err := mgr.RunTool(ctx, "filesystem", "read:/path/to/file")
+```
+
+## 📝 Configuration
+
+Konfiguration über YAML-Datei (Standard: `~/.atlas/config.yaml`):
+
+```yaml
+providers:
+  openai:
+    type: mcp
+    baseURL: http://localhost:3000
+    apiKey: ${OPENAI_API_KEY}  # Environment Variable
+    model: gpt-4
+    
+agents:
+  po:
+    provider: openai
+    model: gpt-4
+    temperature: 0.7
+    maxTokens: 2000
+    maxRetries: 3
+    timeout: 60
+    
+tools:
+  filesystem:
+    enabled: true
+    allowedPaths:
+      - /tmp
+      - /workspace
+  terminal:
+    enabled: false
+  git:
+    enabled: true
+    
+logging:
+  level: info  # debug, info, warn, error
+  format: text # text, json
+```
+
+Siehe [Configuration.md](docs/Configuration.md) für alle Optionen.
+
+## 🐳 Docker Support
+
+MCP Server über Docker ausführen:
+
+```yaml
+# docker-compose.yml
+version: '3.8'
+services:
+  mcp-server:
+    build: ./mcp-server
+    ports:
+      - "3000:3000"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+```
+
+```bash
+# MCP Server starten
+cd mcp-server
+docker-compose up -d
+
+# Atlas mit MCP Server verwenden
+atlas run "test task"
+```
+
+## 🔍 Troubleshooting
+
+### Common Issues
+
+**Problem**: `atlas: command not found`
+- **Lösung**: Binary in PATH installieren oder vollständigen Pfad verwenden
+
+**Problem**: MCP Server Connection Failed
+- **Lösung**: `atlas doctor` ausführen, MCP Server-Status prüfen
+
+**Problem**: Agent Output leer
+- **Lösung**: Model-Konfiguration prüfen, Logging auf `debug` setzen
+
+**Problem**: Timeout bei großen Requests
+- **Lösung**: `timeout` in Agent-Config erhöhen
+
+Siehe [Usage.md](docs/Usage.md#troubleshooting) für mehr Details.
+
+## 🤝 Contributing
+
+Wir freuen uns über Contributions! Siehe [Contributing.md](docs/Contributing.md) für:
+
+- Code of Conduct
+- Development Setup
+- Testing Guidelines
+- Pull Request Process
+- Code Style Guide
+
+## 📜 License
+
+MIT License - siehe [LICENSE](LICENSE) für Details.
+
+## 🙏 Acknowledgments
+
+- **Ralph** ([snarktank/ralph](https://github.com/snarktank/ralph)): Inspiration für Agent Documentation System
+- **Model Context Protocol**: LLM-Provider-Abstraktion
+- **Go Community**: Großartige Libraries und Tools
+
+## 📞 Support
+
+- **Issues**: [GitHub Issues](https://github.com/afeldman/atlas/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/afeldman/atlas/discussions)
+- **Documentation**: [docs/](docs/)
+
+## 🗺️ Roadmap
+
+- [ ] Mehr LLM-Provider (Google, Cohere, etc.)
+- [ ] Web-GUI für Agent Management
+- [ ] Plugin-System für Custom Tools
+- [ ] Distributed Agent Execution
+- [ ] Vector Database Integration
+- [ ] CI/CD Integration
 
 ---
 
-Made with ❤️ for developers who love LLMs
-
-## Next Steps
-
-- **Sessions:** Mehrere parallele Chats mit benannten Sitzungen verwalten (z. B. pro Thema/Projekt). Empfohlenes Design:
-  - CLI-Flag `--session <name>` für `ask`, `plan`, `agent`, `second_brain`.
-  - Persistenz in `.atlas/sessions/<name>.json` inkl. Nachrichtenverlauf und Metadaten.
-  - TUI/GUI-Auswahl einer aktiven Session; neues/wechseln/löschen.
-  - Optional: Auto-Restore der letzten Session beim Start.
-- **MCP-Verbesserungen:** Robustere Tool-Call-Parsing-Heuristiken, Streaming-Ausgaben und bessere Fehlerdiagnose; saubere Abstimmung mit LMStudio (HTTP-Payloads), um 400-Fehler zu vermeiden.
-- **Dokumentation:** Erweiterte Architekturübersicht und Beispiele für jede Betriebsart; How-to für Docker MCP mit echten Workflows.
-- **Qualität:** Linting/Tests ausbauen, CI-Checks hinzufügen und Beispieltests für Provider-Flows.
-- **Konfiguration:** Session- und Verlaufsoptionen in `config.yaml` (z. B. maximale Verlaufslänge, Autosave, Default-Session).
-
-Hinweis: Die Session-Funktion ist als nächste Implementierung vorgesehen. Bis zur Umsetzung kann der Verlauf manuell in Obsidian oder projektbezogenen Notizen organisiert werden.
+**Made with ❤️ and Go**

@@ -1,35 +1,147 @@
-# If you prefer the allow list template instead of the deny list, see community template:
-# https://github.com/github/gitignore/blob/main/community/Golang/Go.AllowList.gitignore
-#
 # Binaries for programs and plugins
 *.exe
 *.exe~
 *.dll
 *.so
+*.so.*
 *.dylib
 
 # Test binary, built with `go test -c`
 *.test
 
-# Code coverage profiles and other test artifacts
+# Output of the go coverage tool
 *.out
-coverage.*
-*.coverprofile
-profile.cov
-
-# Dependency directories (remove the comment below to include it)
-# vendor/
+*.cover
+coverage.out
+coverage.html
 
 # Go workspace file
 go.work
-go.work.sum
 
-# env file
-.env
+# Dependency directories (remove the comment below to include it)
+vendor/
 
-# Editor/IDE
-# .idea/
+# Build output
+/atlas
+/bin/
+/dist/
+build/
+*.o
+*.a
+
+# IDE specific files
 .vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.iml
+.iws
+.ipr
 
-# Added by goreleaser init:
+# GoLand
+*.swp
+*.swo
+*~
+.idea/
+*.iml
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+[._]*.s[a-v][a-z]
+[._]*.sw[a-p]
+[._]s[a-v][a-z]
+[._]sw[a-p]
+*~
+
+# Emacs
+*~
+\#*\#
+.\#*
+
+# Nano
+.nano*
+
+# Environment files
+.env
+.env.local
+.env.*.local
+.envrc
+
+# Configuration files with sensitive data
+config.yaml
+config.local.yaml
+~/.atlas/config.yaml
+
+# OS specific files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Log files
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.backup
+*~
+.~*
+
+# Directories
+.git/
+.github/
+node_modules/
 dist/
+build/
+vendor/
+bin/
+tmp/
+temp/
+
+# MCP Server files
+mcp-server/__pycache__/
+mcp-server/*.pyc
+mcp-server/venv/
+mcp-server/.venv/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Docker
+docker-compose.override.yml
+
+# Tools
+bin/goimports
+bin/golangci-lint
+
+# Test coverage
+*.coverprofile
+coverage/
+
+# Profiling
+*.prof
+*.pprof
+
+# Generated documentation
+docs/generated/
+
+# Agent documentation (these are local/temporary)
+agent.md.local
+agent.md.bak
